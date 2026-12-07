@@ -22,20 +22,21 @@ logger = logging.getLogger(__name__)
 # https://codeberg.org/chenxiaolong/chenxiaolong
 # https://gitlab.com/chenxiaolong/chenxiaolong
 # https://github.com/chenxiaolong/chenxiaolong
-SSH_PUBLIC_KEY_CHENXIAOLONG = \
-    'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDOe6/tBnO7xZhAWXRj3ApUYgn+XZ0wnQiXM8B7tPgv4'
+SSH_PUBLIC_KEYS_CHENXIAOLONG = '''
+trusted ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDOe6/tBnO7xZhAWXRj3ApUYgn+XZ0wnQiXM8B7tPgv4
+trusted ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjEAAACFBABt85I9r6oUSJuVzyr0QUPbPSz7L2jgZ7EGst/vdFBrGEfA8cUjuExL+UTV9JWtlM0RqRCqCVaExRa9t86OaBLyeAElO3RWOEGU7sxF3K9Is7e/sMdKcoBjrvfHJO8oqXPneowTMDScMREecrd/q1tnq6TLPlhOhrhs5D1PHa84pNsi/Q==
+'''
 
 
 class MissingArgs(Exception):
     pass
 
 
-def verify_ssh_sig(zip: Path, sig: Path, public_key: str):
+def verify_ssh_sig(zip: Path, sig: Path, public_keys: str):
     logger.info(f'Verifying SSH signature: {zip}')
 
     with tempfile.NamedTemporaryFile(delete_on_close=False) as f_trusted:
-        f_trusted.write(b'trusted ')
-        f_trusted.write(public_key.encode('UTF-8'))
+        f_trusted.write(public_keys.encode('UTF-8'))
         f_trusted.close()
 
         with open(zip, 'rb') as f_zip:
@@ -62,7 +63,7 @@ def add_signed_module_args(parser: argparse.ArgumentParser, name: str):
     )
 
 
-def get_signed_module_args(args: argparse.Namespace, name: str, public_key: str) -> Path:
+def get_signed_module_args(args: argparse.Namespace, name: str, public_keys: str) -> Path:
     zip: Path | None = getattr(args, f'module_{name}')
     if zip is None:
         raise MissingArgs()
@@ -71,7 +72,7 @@ def get_signed_module_args(args: argparse.Namespace, name: str, public_key: str)
     if sig is None:
         sig = Path(f'{zip}.sig')
 
-    verify_ssh_sig(zip, sig, public_key)
+    verify_ssh_sig(zip, sig, public_keys)
 
     return zip
 

@@ -32,7 +32,7 @@ class CustotaModule(Module):
         self.zip: Path = modules.get_signed_module_args(
             args,
             self.NAME,
-            modules.SSH_PUBLIC_KEY_CHENXIAOLONG,
+            modules.SSH_PUBLIC_KEYS_CHENXIAOLONG,
         )
 
         self.abi: str = linux_android_abi()
